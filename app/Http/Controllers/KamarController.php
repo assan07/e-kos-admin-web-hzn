@@ -23,52 +23,70 @@ class KamarController extends Controller
     public function index($idDoc)
     {
         try {
-            // Ambil semua kamar
+            // ======================
+            // 1. Ambil data kamar
+            // ======================
             $data = $this->firebase->fetchCollection("rumah_kos/$idDoc/kamar");
 
-            // Ambil dokumen kos induk
+            // ======================
+            // 2. Ambil dokumen induk kos
+            // ======================
             $kos = $this->firebase->fetchDocument('rumah_kos', $idDoc);
             if (!$kos) {
                 return response()->json(['error' => 'Data kos tidak ditemukan'], 404);
             }
 
-            // Ambil alamat dari dokumen induk
-            $alamat = $kos['fields']['lokasi']['stringValue'] ?? 'Alamat tidak tersedia';
-            Log::info("DEBUG Alamat kos untuk kamar: " . $alamat);
+            $alamat  = $kos['fields']['lokasi']['stringValue'] ?? 'Alamat tidak tersedia';
+            $namaKos = $kos['fields']['nama_kos']['stringValue'] ?? null;
 
+            Log::info("DEBUG nama kos: " . $namaKos);
+
+            // ======================
+            // 3. Inisialisasi variabel
+            // ======================
             $kamarList = [];
             $totalKamar = count($data);
-            $totalPenghuni = 0;
-            // 2. Fetch Kamar Terisi
-            $totalKamarTerisi = 0;
+
+            // ======================
+            // 4. Ambil seluruh pesanan
+            // ======================
             $pesananDocuments = $this->firebase->fetchCollection('pesanan');
 
-            // 1. Fetch Total Penghuni
-            foreach ($pesananDocuments as $doc) {
+            // ======================
+            // 5. Filter pesanan untuk kos ini saja
+            // ======================
+            $pesananKosIni = array_filter($pesananDocuments, function ($p) use ($namaKos) {
+                return ($p['fields']['kos']['stringValue'] ?? null) === $namaKos;
+            });
+
+            // ======================
+            // 6. Hitung kamar terisi & penghuni
+            // ======================
+            $totalKamarTerisi = 0;
+            $totalPenghuni = 0;
+
+            foreach ($pesananKosIni as $doc) {
                 $status = $doc['fields']['status']['stringValue'] ?? '';
+
                 if ($status === 'diterima') {
                     $totalKamarTerisi++;
-                }
-            }
-
-            // 2. Fetch Penghuni
-            $penghuniDocuments = $this->firebase->fetchCollection('pesanan');
-            $totalPenghuni = 0;
-            foreach ($penghuniDocuments as $doc) {
-                $status = $doc['fields']['status']['stringValue'] ?? '';
-                if ($status === 'diterima') {
                     $totalPenghuni++;
                 }
             }
-            Log::info("Total Penghuni: {$totalPenghuni}");
-            // 3. Map Kamar
+
+            Log::info("Kamar Terisi Kos Ini: $totalKamarTerisi");
+            Log::info("Total Penghuni Kos Ini: $totalPenghuni");
+
+            // ======================
+            // 7. Mapping kamar
+            // ======================
             foreach ($data as $doc) {
-                Log::info("Mapping kamar: " . json_encode($doc));
                 $field = $doc['fields'] ?? [];
+
                 $kamarList[] = [
                     'id_kamar' => basename($doc['name']),
                     'nama_kamar' => $field['nama_kamar']['stringValue'] ?? '-',
-                    'alamat' => $alamat, // Ambil dari dokumen induk
+                    'alamat' => $alamat,
                     'no_kamar' => $field['no_kamar']['stringValue'] ?? '-',
                     'foto' => $field['foto']['stringValue'] ?? null,
                     'harga' => (int) ($field['harga']['integerValue'] ?? 0),
@@ -77,6 +95,9 @@ class KamarController extends Controller
                 ];
             }
 
+            // ======================
+            // 8. Return response
+            // ======================
             return response()->json([
                 'kamarList' => $kamarList,
                 'totalKamar' => $totalKamar,
@@ -88,7 +109,6 @@ class KamarController extends Controller
             return response()->json(['error' => 'Gagal mengambil kamar'], 500);
         }
     }
-
 
     public function store(Request $req, $idDoc)
     {

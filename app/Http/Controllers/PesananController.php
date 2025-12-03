@@ -190,8 +190,7 @@ class PesananController extends Controller
             // Jika diterima → ubah kamar menjadi terisi
             if ($status === 'diterima' && $idKos && $idKamar) {
                 $this->firebase->updateFields("rumah_kos/$idKos/kamar", $idKamar, [
-                    'status' => 'terisi',
-                    'updated_at' => $this->firebase->fsTimestamp(now())
+                    'status' => 'terisi'
                 ]);
 
                 Log::info("✔ Status kamar berhasil diperbarui → terisi");
