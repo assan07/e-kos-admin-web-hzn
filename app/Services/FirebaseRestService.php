@@ -208,7 +208,7 @@ class FirebaseRestService
             throw new \Exception("Dokumen {$docId} di collection {$collection} tidak ditemukan: " . $response->body());
             log::error("FetchDocument FAILED", [
                 'url' => $url,
-                'body' => $response->body(), 
+                'body' => $response->body(),
                 "Dokumen {$docId} di collection {$collection} tidak ditemukan: "
             ]);
         }
@@ -321,6 +321,42 @@ class FirebaseRestService
             return $response->json();
         } catch (\Exception $e) {
             Log::error("updateDocument error: " . $e->getMessage());
+            return false;
+        }
+    }
+
+    // =================================== Update Fields "just for status form" ====================================
+    public function updateFields($collection, $documentId, array $fields)
+    {
+        try {
+            $token = $this->getAccessToken();
+            if (!$token) throw new \Exception("Gagal generate access token");
+
+            // Build updateMask
+            $mask = [];
+            foreach ($fields as $key => $value) {
+                $mask[] = "updateMask.fieldPaths={$key}";
+            }
+            $maskQuery = implode('&', $mask);
+
+            $url = "{$this->baseUrl}/{$collection}/{$documentId}?{$maskQuery}";
+
+            $payload = [
+                'fields' => $this->formatFields($fields)
+            ];
+
+            $response = Http::withHeaders([
+                'Authorization' => "Bearer $token",
+                'Content-Type' => 'application/json',
+            ])->patch($url, $payload);
+
+            if ($response->failed()) {
+                throw new \Exception("Update gagal: " . $response->body());
+            }
+
+            return $response->json();
+        } catch (\Exception $e) {
+            Log::error("updateFields error: " . $e->getMessage());
             return false;
         }
     }

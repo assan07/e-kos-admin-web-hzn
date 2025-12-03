@@ -27,6 +27,7 @@
                @method('PUT')
 
                <div class="row">
+
                   {{-- LEFT --}}
                   <div class="col-md-6">
 
@@ -56,7 +57,7 @@
                            value="Rp {{ number_format($pembayaran['harga'], 0, ',', '.') }}" readonly>
                      </div>
 
-                     {{-- STATUS --}}
+                     {{-- STATUS PEMBAYARAN --}}
                      <div class="mb-3">
                         <label class="form-label fw-semibold">Status Pembayaran</label>
                         <select name="status_pembayaran" class="form-select form-select-lg" disabled>
@@ -89,10 +90,12 @@
                         </div>
                      </div>
                   </div>
+
                </div>
 
                {{-- BUTTONS --}}
                <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+
                   <a href="{{ url()->previous() }}" class="btn btn-secondary">
                      <i class="fas fa-arrow-left"></i> Kembali
                   </a>
@@ -101,6 +104,7 @@
                      <button type="button" id="btnEdit" class="btn btn-warning btn-lg px-4">Edit</button>
                      <button type="submit" id="btnSimpan" class="btn btn-primary btn-lg px-4 d-none">Simpan</button>
                   </div>
+
                </div>
 
             </form>

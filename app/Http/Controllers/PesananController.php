@@ -43,7 +43,9 @@ class PesananController extends Controller
                     : 0,
                 'no_hp'     => $fields['no_hp']['stringValue'] ?? '-',
                 'status'    => $fields['status']['stringValue'] ?? 'diproses',
-                'timestamp' => isset($fields['timestamp']['timestampValue']),
+                'timestamp' => isset($doc['fields']['timestamp']['timestampValue'])
+                    ? \Carbon\Carbon::parse($doc['fields']['timestamp']['timestampValue'])->format('d M Y H:i')
+                    : null,
                 'foto_ktp'  => $fields['foto_ktp']['stringValue'] ?? null,
                 'user_id'   => $fields['user_id']['stringValue'] ?? null,
             ];
@@ -71,6 +73,7 @@ class PesananController extends Controller
     public function detail($idDoc)
     {
         $doc = $this->firebase->fetchDocument('pesanan', $idDoc);
+        $null = "kosong";
 
         // Pastikan field ada
         $pesanan = [
@@ -82,7 +85,7 @@ class PesananController extends Controller
             'no_hp'     => $doc['fields']['no_hp']['stringValue'] ?? '-',
             'status'    => $doc['fields']['status']['stringValue'] ?? 'diproses',
             'timestamp' => isset($doc['fields']['timestamp']['timestampValue'])
-                ? \Carbon\Carbon::parse($doc['fields']['timestamp']['timestampValue'])->format('Y-m-d')
+                ? \Carbon\Carbon::parse($doc['fields']['timestamp']['timestampValue'])->format('d M Y H:i')
                 : null,
             'foto_ktp'  => $doc['fields']['foto_ktp']['stringValue'] ?? null,
             'user_id'   => $doc['fields']['user_id']['stringValue'] ?? null,
@@ -91,49 +94,27 @@ class PesananController extends Controller
         return view('pesanan.update_pesan_kamar', compact('pesanan'));
     }
 
+    // Method untuk update status pesanan
     public function update(Request $request, $idDoc)
     {
-        // Validasi status
         $request->validate([
-            'status_pembayaran' => 'required|in:belum_bayar,menunggu,diterima,ditolak',
+            'status' => 'required|in:diproses,diterima,ditolak',
         ]);
 
+        $status = $request->input('status');
+
         try {
-            // Ambil data dokumen lama
-            $oldDoc = $this->firebase->fetchDocument('tagihan', $idDoc);
-            if (!$oldDoc) {
-                return back()->with('error', 'Data pembayaran tidak ditemukan.');
-            }
+            // hanya update field status
+            $this->firebase->updateFields('pesanan', $idDoc, [
+                'status' => $request->status
+            ]);
 
-            $fields = $oldDoc['fields'] ?? [];
 
-            // Build ulang data lengkap (full merge)
-            $updateData = [
-                'nama' => $fields['nama']['stringValue'] ?? '-',
-                'kos' => $fields['kos']['stringValue'] ?? '-',
-                'kamar' => $fields['kamar']['stringValue'] ?? '-',
-                'bulan' => $fields['bulan']['stringValue'] ?? '-',
-                'harga' => isset($fields['harga']['integerValue'])
-                    ? (int)$fields['harga']['integerValue']
-                    : 0,
-
-                // FIELD YANG DIUBAH
-                'status_pembayaran' => $request->status_pembayaran,
-
-                // Field opsional lainnya
-                'bukti_url' => $fields['bukti_url']['stringValue'] ?? null,
-                'user_id' => $fields['user_id']['stringValue'] ?? null,
-                'timestamp' => $fields['timestamp']['timestampValue'] ?? null,
-            ];
-
-            // Kirim update ke Firestore
-            $this->firebase->updateDocument('tagihan', $idDoc, $updateData);
-
-            return redirect()
-                ->route('admin.pembayaran.detail', $idDoc)
-                ->with('success', 'Data pembayaran berhasil diperbarui.');
+            return redirect()->route('admin.pesanan.detail', $idDoc)
+                ->with('success', 'Status pesanan berhasil diperbarui.');
         } catch (\Exception $e) {
-            return back()->with('error', 'Gagal memperbarui pembayaran: ' . $e->getMessage());
+            return redirect()->route('admin.pesanan.detail', $idDoc)
+                ->with('error', 'Gagal memperbarui status: ' . $e->getMessage());
         }
     }
 

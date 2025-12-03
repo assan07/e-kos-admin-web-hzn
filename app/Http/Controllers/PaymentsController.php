@@ -143,38 +143,20 @@ class PaymentsController extends Controller
         ]);
 
         try {
-            // Ambil data lama dari koleksi TAGIHAN
-            $oldDoc = $this->firebase->fetchDocument('tagihan', $idDoc);
-
-            if (!$oldDoc || !isset($oldDoc['fields'])) {
-                return back()->with('error', 'Dokumen tidak ditemukan.');
-            }
-
-            // Convert FirestoreValue ke raw value biasa
-            $raw = [];
-            foreach ($oldDoc['fields'] as $key => $val) {
-                if (isset($val['stringValue'])) $raw[$key] = $val['stringValue'];
-                elseif (isset($val['integerValue'])) $raw[$key] = (int)$val['integerValue'];
-                elseif (isset($val['timestampValue'])) $raw[$key] = $val['timestampValue'];
-                else $raw[$key] = null;
-            }
-
-            // Ganti status_pembayaran
-            $raw['status_pembayaran'] = $request->status_pembayaran;
-
-            // Convert kembali jadi FirestoreValue
-            $updateData = $this->firebase->formatFields($raw);
-
-            // Update Firestore
-            $this->firebase->updateDocument('tagihan', $idDoc, $updateData);
+            // UPDATE FIELD TUNGGAL
+            $this->firebase->updateFields('tagihan', $idDoc, [
+                'status_pembayaran' => $request->status_pembayaran,
+            ]);
 
             return redirect()
                 ->route('admin.pembayaran.detail', $idDoc)
                 ->with('success', 'Status pembayaran berhasil diperbarui.');
         } catch (\Exception $e) {
-            return back()->with('error', 'Gagal memperbarui: ' . $e->getMessage());
+            Log::error("Update pembayaran error: " . $e->getMessage());
+            return back()->with('error', 'Gagal memperbarui status pembayaran.');
         }
     }
+
 
     public function addPaymentForm()
     {

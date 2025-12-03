@@ -229,7 +229,8 @@
                contentType: false,
                success: function(res) {
                   Swal.fire('Berhasil', res.message, 'success');
-                  $('#modalTambahKamar').modal('hide');s
+                  $('#modalTambahKamar').modal('hide');
+                  
                   loadTabelKamar();
                },
                error: function(xhr) {

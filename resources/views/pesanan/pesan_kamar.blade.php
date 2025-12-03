@@ -268,7 +268,7 @@
                                  </div>
                               </td>
                               <td>
-                                 <span class="badge bg-info bg-opacity-10 text-info border border-info">
+                                 <span class="badge bg-info bg-opacity-10 border border-info text-white">
                                     <i class="fas fa-door-open me-1"></i>{{ $item['kamar'] }}
                                  </span>
                               </td>
@@ -276,10 +276,7 @@
                                  <div class="d-flex flex-column">
                                     <span
                                        class="small">{{ \Carbon\Carbon::parse($item['timestamp'])->format('d M Y') }}</span>
-                                    <span class="text-muted" style="font-size: 0.75rem;">
-                                       <i
-                                          class="far fa-clock me-1"></i>{{ \Carbon\Carbon::parse($item['timestamp'])->format('H:i') }}
-                                    </span>
+                                    
                                  </div>
                               </td>
                               <td class="text-center">

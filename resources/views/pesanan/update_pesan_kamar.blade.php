@@ -23,63 +23,71 @@
                </div>
             @endif
 
+            {{-- FORM HANYA UNTUK STATUS --}}
             <form action="{{ route('admin.pesanan.update', $pesanan['idDoc']) }}" method="POST">
                @csrf
                @method('PUT')
 
                <div class="row">
+
                   {{-- Kolom Kiri --}}
                   <div class="col-md-6">
+
                      <div class="mb-3">
                         <label class="form-label fw-semibold">Nama User</label>
-                        <input type="text" class="form-control" value="{{ $pesanan['nama'] }}" readonly>
+                        
+                        <p class="form-control-plaintext">{{ $pesanan['nama'] }}</p>
                      </div>
 
                      <div class="mb-3">
                         <label class="form-label fw-semibold">Nama Kos</label>
-                        <input type="text" class="form-control" value="{{ $pesanan['kos'] }}" readonly>
+                        <p class="form-control-plaintext">{{ $pesanan['kos'] }}</p>
                      </div>
 
                      <div class="mb-3">
                         <label class="form-label fw-semibold">Nama Kamar</label>
-                        <input type="text" class="form-control" value="{{ $pesanan['kamar'] }}" readonly>
+                        <p class="form-control-plaintext">{{ $pesanan['kamar'] }}</p>
                      </div>
 
                      <div class="mb-3">
                         <label class="form-label fw-semibold">Harga</label>
-                        <input type="text" class="form-control"
-                           value="Rp {{ number_format($pesanan['harga'], 0, ',', '.') }}" readonly>
+                        <p class="form-control-plaintext">
+                           Rp {{ number_format($pesanan['harga'], 0, ',', '.') }}
+                        </p>
                      </div>
 
                      <div class="mb-3">
                         <label class="form-label fw-semibold">No HP</label>
-                        <input type="text" class="form-control" value="{{ $pesanan['no_hp'] }}" readonly>
+                        <p class="form-control-plaintext">{{ $pesanan['no_hp'] }}</p>
                      </div>
 
                      <div class="mb-3">
                         <label class="form-label fw-semibold">Tanggal Pemesanan</label>
-                        <input type="text" class="form-control" value="{{ $pesanan['timestamp'] ?? '' }}" readonly>
+                        <p class="form-control-plaintext">
+                           {{ \Carbon\Carbon::parse($pesanan['timestamp'])->format('d M Y') }}
+                        </p>
                      </div>
 
-                     {{-- Status --}}
+                     {{-- STATUS SAJA YANG BISA DIUBAH --}}
                      <div class="mb-3">
                         <label class="form-label fw-semibold">Status</label>
-                        <select name="status" class="form-select form-select-lg" disabled>
+                        <select name="status" id="statusSelect" class="form-select form-select-lg" disabled>
                            <option value="diproses" {{ $pesanan['status'] == 'diproses' ? 'selected' : '' }}>🟡 Diproses
                            </option>
-                           <option value="diterima" {{ $pesanan['status'] == 'diterima' ? 'selected' : '' }}>🟢
-                              Diterima
+                           <option value="diterima" {{ $pesanan['status'] == 'diterima' ? 'selected' : '' }}>🟢 Diterima
                            </option>
                            <option value="ditolak" {{ $pesanan['status'] == 'ditolak' ? 'selected' : '' }}>🔴 Ditolak
                            </option>
                         </select>
                      </div>
+
                   </div>
 
                   {{-- Kolom Kanan --}}
                   <div class="col-md-6">
                      <div class="mb-3">
                         <label class="form-label fw-semibold">Foto KTP</label>
+
                         <div class="border rounded-3 p-3 bg-light text-center" style="min-height:200px;">
                            @if ($pesanan['foto_ktp'])
                               <img src="{{ $pesanan['foto_ktp'] }}" class="img-fluid rounded-3 shadow-sm"
@@ -94,14 +102,17 @@
 
                {{-- Tombol --}}
                <div class="d-flex justify-content-between mt-4 pt-3 border-top">
-                  <a href="{{ url()->previous() }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i>
-                     Kembali</a>
+                  <a href="{{ url()->previous() }}" class="btn btn-secondary">
+                     <i class="fas fa-arrow-left"></i> Kembali
+                  </a>
+
                   <div class="d-flex gap-2">
                      <button type="button" id="btnEdit" class="btn btn-warning btn-lg px-4">Edit</button>
                      <button type="submit" id="btnSimpan" class="btn btn-primary btn-lg px-4 d-none">Simpan</button>
                   </div>
                </div>
             </form>
+
          </div>
       </div>
    </div>

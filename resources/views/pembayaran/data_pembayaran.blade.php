@@ -9,7 +9,7 @@
          <div>
             <h2 class="fw-bold mb-1">
                <i class="fas fa-receipt text-primary me-2"></i>
-               Riwayat Pembayarand
+               Riwayat Pembayaran
             </h2>
             <p class="text-muted mb-0">Kelola dan pantau pembayaran kos Anda</p>
          </div>
