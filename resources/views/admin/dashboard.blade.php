@@ -1,5 +1,21 @@
 @extends('layouts.app')
 @section('title', 'Dahsboard')
+@push('styles')
+   <style>
+      /* Avatar Circle */
+      .avatar-circle {
+         width: 35px;
+         height: 35px;
+         border-radius: 50%;
+         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+         display: flex;
+         align-items: center;
+         justify-content: center;
+         color: white;
+         font-size: 0.85rem;
+      }
+   </style>
+@endpush
 
 @section('content')
    <div class="page-inner">
@@ -106,10 +122,15 @@
                      <div class="card-list py-4">
                         @foreach (array_slice(array_reverse($penghuniBaru), 0, 5) as $user)
                            <div class="item-list">
-                              <div class="avatar">
-                                 <img src="{{ $user['user_photo'] ?? asset('assets/img/e-kos2.png') }}" alt="avatar"
-                                    class="avatar-img rounded-circle" />
-                              </div>
+                              @if (!empty($user['user_photo']))
+                                 <div class="avatar">
+                                    <img src="{{ $user['user_photo'] }}" class="avatar-img rounded-circle" alt="Avatar">
+                                 </div>
+                              @else
+                                 <div class="avatar-circle me-2">
+                                    <i class="fas fa-user"></i>
+                                 </div>
+                              @endif
                               <div class="info-user ms-3">
                                  <div class="username"><i class="fas fa-user"></i> :
                                     {{ $user['fields']['nama']['stringValue'] ?? 'No Name' }}
@@ -150,16 +171,19 @@
                                  <tr>
                                     <th scope="row">
                                        <button
-                                          class="btn btn-icon btn-round {{ $p['status'] == 'diterima' ? 'btn-success' : 'btn-warning' }} btn-sm me-2">
+                                          class="btn btn-icon btn-round 
+                                          {{ $p['status'] == 'diterima' ? 'btn-success' : ($p['status'] == 'diproses' ? 'btn-warning' : 'btn-danger') }} 
+                                          btn-sm me-2">
                                           <i class="fa fa-check"></i>
                                        </button>
+
                                        Pesanan dari #{{ $p['id'] }} - {{ $p['nama'] }}
                                     </th>
                                     <td class="text-end">{{ $p['created_at'] }}</td>
                                     <td class="text-end">Rp.{{ number_format($p['amount'], 2) }}</td>
                                     <td class="text-end">
                                        <span
-                                          class="badge {{ $p['status'] == 'diterima' ? 'badge-success' : 'badge-warning' }}">
+                                          class="badge {{ $p['status'] == 'diterima' ? 'btn-success' : ($p['status'] == 'diproses' ? 'btn-warning' : 'btn-danger') }}">
                                           {{ ucfirst($p['status']) }}
                                        </span>
                                     </td>

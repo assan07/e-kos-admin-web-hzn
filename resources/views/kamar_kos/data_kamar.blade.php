@@ -27,7 +27,7 @@
                   <div class="d-flex justify-content-between align-items-start">
                      <div>
                         <p class="text-muted mb-1 small">Total Kamar</p>
-                        <h3 class="mb-0 fw-bold" id="totalKamar"></h3>
+                        <h3 class="mb-0 fw-bold" id="totalKamar">0</h3>
                      </div>
                      <div class="bg-primary bg-opacity-10 p-3 rounded">
                         <i class="fas fa-door-open text-white fs-4"></i>

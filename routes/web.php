@@ -37,3 +37,11 @@ Route::get('/', function () {
 // Route::get('/firestore-test', function(FirestoreService $fs) {
 //     return $fs->request('get', 'admins');
 // });
+
+Route::get('/_debug_env', function () {
+    return [
+        'FIREBASE_SERVICE_ACCOUNT' => env('FIREBASE_SERVICE_ACCOUNT'),
+        'full_path' => base_path(env('FIREBASE_SERVICE_ACCOUNT')),
+        'file_exists' => file_exists(base_path(env('FIREBASE_SERVICE_ACCOUNT'))),
+    ];
+});

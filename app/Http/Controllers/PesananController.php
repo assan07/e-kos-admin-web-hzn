@@ -16,6 +16,67 @@ class PesananController extends Controller
         $this->firebase = $firebase;
     }
 
+    /* -------------------------------------------------------
+     |  Helper: Cari ID Kos berdasarkan nama kos
+     ------------------------------------------------------- */
+    private function findKosIdByName($namaKos)
+    {
+        Log::info("▶ Cari ID Kos berdasarkan nama: $namaKos");
+
+        $allKos = $this->firebase->fetchCollection('rumah_kos');
+
+        foreach ($allKos as $doc) {
+            $fields = $doc['fields'];
+
+            // Fallback kemungkinan nama field
+            $nama = $fields['nama_kos']['stringValue']
+                ?? $fields['nama']['stringValue']
+                ?? $fields['kos']['stringValue']
+                ?? null;
+
+            Log::info("  - Bandingkan: '$namaKos' vs '$nama'");
+
+            if ($nama && strtolower(trim($nama)) === strtolower(trim($namaKos))) {
+                $id = basename($doc['name']);
+                Log::info("  ✔ Ditemukan ID Kos: $id");
+                return $id;
+            }
+        }
+
+        Log::warning("⚠ Tidak menemukan ID Kos untuk: $namaKos");
+        return null;
+    }
+
+    /* -------------------------------------------------------
+     |  Helper: Cari ID Kamar berdasarkan nomor kamar
+     ------------------------------------------------------- */
+    private function findKamarIdByNo($idKos, $noKamar)
+    {
+        Log::info("▶ Cari ID Kamar '$noKamar' di Kos: $idKos");
+
+        $kamar = $this->firebase->fetchCollection("rumah_kos/$idKos/kamar");
+
+        foreach ($kamar as $doc) {
+            $f = $doc['fields'];
+
+            // fallback nama field
+            $n = $f['no_kamar']['stringValue']
+                ?? $f['kamar']['stringValue']
+                ?? null;
+
+            Log::info("  - Bandingkan: '$noKamar' vs '$n'");
+
+            if ($n && strtolower(trim($n)) === strtolower(trim($noKamar))) {
+                $id = basename($doc['name']);
+                Log::info("  ✔ ID Kamar ditemukan: $id");
+                return $id;
+            }
+        }
+
+        Log::warning("⚠ Tidak menemukan kamar '$noKamar' di kos '$idKos'");
+        return null;
+    }
+
     public function index()
     {
         try {
@@ -95,6 +156,7 @@ class PesananController extends Controller
     }
 
     // Method untuk update status pesanan
+
     public function update(Request $request, $idDoc)
     {
         $request->validate([
@@ -104,11 +166,36 @@ class PesananController extends Controller
         $status = $request->input('status');
 
         try {
-            // hanya update field status
+            // Update status pesanan
             $this->firebase->updateFields('pesanan', $idDoc, [
-                'status' => $request->status
+                'status' => $status
             ]);
 
+            // Ambil pesanan terbaru
+            $pesanan = $this->firebase->fetchDocument('pesanan', $idDoc);
+            if (!$pesanan) {
+                return back()->with('error', 'Data pesanan tidak ditemukan.');
+            }
+
+            $fields = $pesanan['fields'];
+            Log::info('Fields Pesanan: ', $fields);
+
+            $namaKos = $fields['kos']['stringValue'] ?? null;
+            $noKamar = $fields['kamar']['stringValue'] ?? null;
+
+            // Cari ID kos & kamar
+            $idKos = $this->findKosIdByName($namaKos);
+            $idKamar = $idKos ? $this->findKamarIdByNo($idKos, $noKamar) : null;
+
+            // Jika diterima → ubah kamar menjadi terisi
+            if ($status === 'diterima' && $idKos && $idKamar) {
+                $this->firebase->updateFields("rumah_kos/$idKos/kamar", $idKamar, [
+                    'status' => 'terisi',
+                    'updated_at' => $this->firebase->fsTimestamp(now())
+                ]);
+
+                Log::info("✔ Status kamar berhasil diperbarui → terisi");
+            }
 
             return redirect()->route('admin.pesanan.detail', $idDoc)
                 ->with('success', 'Status pesanan berhasil diperbarui.');
